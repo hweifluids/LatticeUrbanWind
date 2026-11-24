@@ -1,0 +1,56 @@
+# Canonical 3D Lid-Driven Cavity benchmark in lattice units (CoolLBM)
+
+[case]
+name = "lid_driven_cavity_3d"
+
+[units]
+mode = "lattice"
+
+[domain]
+resolution = [32, 32, 32]
+gpu_split = [1, 1, 1]
+
+[lattice]
+velocity_set = "D3Q19"
+ddf_storage = "FP32"
+thermal_enabled = false
+
+[time]
+steps = 1000
+
+[physics]
+kinematic_viscosity = 0.032 # Re = U * L / nu = 0.1 * 30 / 0.032 ~ 94
+
+[initial]
+velocity = [0.0, 0.0, 0.0]
+
+[boundaries.west]
+type = "wall"
+
+[boundaries.east]
+type = "wall"
+
+[boundaries.south]
+type = "wall"
+
+[boundaries.north]
+type = "wall"
+
+[boundaries.bottom]
+type = "wall"
+
+[boundaries.top]
+type = "wall"
+velocity = [0.1, 0.0, 0.0]
+
+[[probes]]
+name = "centerline_z"
+start = [16.0, 16.0, 1.5]
+end = [16.0, 16.0, 30.5]
+count = 16
+interval = 100
+
+[output]
+directory = "results_cavity"
+prefix = "cavity3d"
+vtk = true

@@ -1,0 +1,108 @@
+# General-purpose SI flow past a cylinder with vertical nesting, SurfaceIBM,
+# Smagorinsky SGS, and simultaneous Lagrangian particle advection.
+
+[case]
+name = "cylinder_nested_ibm_particles"
+
+[units]
+mode = "si"
+reference_velocity = 5.0
+lbm_reference_velocity = 0.08
+density = 1.225
+
+[domain]
+size = [64.0, 32.0, 25.0]
+origin = [0.0, 0.0, 0.0]
+cell_size = 1.0
+gpu_split = [1, 1, 1]
+
+[lattice]
+velocity_set = "D3Q19"
+ddf_storage = "FP16C"
+thermal_enabled = false
+
+[time]
+steps = 200
+
+[physics]
+kinematic_viscosity = 1.5e-5
+
+[physics.sgs]
+enabled = true
+cs = 0.17326595
+
+[physics.surface_ibm]
+enabled = true
+geometry_policy = "exterior_union"
+marker_spacing_lu = 0.75
+forcing_iterations = 8
+relaxation = 1.0
+retraction_lu = 0.5
+
+[initial]
+velocity = [5.0, 0.0, 0.0]
+
+[boundaries.west]
+type = "velocity"
+velocity = [5.0, 0.0, 0.0]
+
+[boundaries.east]
+type = "open"
+
+[boundaries.south]
+type = "periodic"
+
+[boundaries.north]
+type = "periodic"
+
+[boundaries.bottom]
+type = "wall"
+
+[boundaries.top]
+type = "velocity"
+velocity = [5.0, 0.0, 0.0]
+
+[[geometry]]
+type = "cylinder"
+name = "pillar"
+center = [20.0, 16.0, 9.0]
+radius = 3.0
+height = 16.0
+axis = "z"
+tessellation = 48
+surface_ibm = true
+
+[nesting]
+enabled = true
+z_interfaces = [12.0]
+
+[particles]
+enabled = true
+mode = "automatic"
+integrator = "rk4"
+release_time = 0.0
+release_interval = 1.0
+automatic_spacing = [8.0, 8.0, 4.0]
+output_interval = 1.0
+lifetime = 10.0
+max_particles = 10000
+
+[[probes]]
+name = "wake_line"
+start = [26.0, 16.0, 4.0]
+end = [48.0, 16.0, 4.0]
+count = 8
+interval = 20
+
+[statistics]
+enabled = true
+window_steps = 100
+stride = 2
+turbulence_fields = ["tke", "ti", "tls"]
+
+[output]
+directory = "results_cylinder"
+prefix = "cyl_nested"
+vtk = true
+vtkhdf = true
+netcdf = true

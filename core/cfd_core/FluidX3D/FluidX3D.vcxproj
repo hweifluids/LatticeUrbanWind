@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>15.0</VCProjectVersion>
+    <ProjectGuid>{0ED9A517-40B5-43E1-95F5-A78F6D72B1E5}</ProjectGuid>
+    <RootNamespace>FluidX3D</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <IntDir>$(SolutionDir)temp\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>false</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(SolutionDir)src\OpenCL\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <EnableParallelCodeGeneration>true</EnableParallelCodeGeneration>
+      <FloatingPointModel>Precise</FloatingPointModel>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <DisableSpecificWarnings>26451;6386;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)src\OpenCL\lib</AdditionalLibraryDirectories>
+      <AdditionalDependencies>OpenCL.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\info.cpp" />
+    <ClCompile Include="src\lbm.cpp" />
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\setup.cpp" />
+    <ClCompile Include="src\luw\case_dump.cpp" />
+    <ClCompile Include="src\luw\case_runner.cpp" />
+    <ClCompile Include="src\luw\config_dump.cpp" />
+    <ClCompile Include="src\luw\console_log.cpp" />
+    <ClCompile Include="src\luw\damping_layers.cpp" />
+    <ClCompile Include="src\luw\damping_layers_runtime.cpp" />
+    <ClCompile Include="src\luw\deck.cpp" />
+    <ClCompile Include="src\luw\domain.cpp" />
+    <ClCompile Include="src\luw\features.cpp" />
+    <ClCompile Include="src\luw\fluxcorrection.cpp" />
+    <ClCompile Include="src\luw\geometry.cpp" />
+    <ClCompile Include="src\luw\inflow_data.cpp" />
+    <ClCompile Include="src\luw\interpolation.cpp" />
+    <ClCompile Include="src\luw\interpolation_hd.cpp" />
+    <ClCompile Include="src\luw\lattice_config.cpp" />
+    <ClCompile Include="src\luw\launch.cpp" />
+    <ClCompile Include="src\luw\memory_fit.cpp" />
+    <ClCompile Include="src\luw\nested_run.cpp" />
+    <ClCompile Include="src\luw\nested_runtime.cpp" />
+    <ClCompile Include="src\luw\nested_solver.cpp" />
+    <ClCompile Include="src\luw\normal_boundaries.cpp" />
+    <ClCompile Include="src\luw\opencl_kernels_advection.cpp" />
+    <ClCompile Include="src\luw\opencl_kernels_lbm.cpp" />
+    <ClCompile Include="src\luw\opencl_kernels_runtime.cpp" />
+    <ClCompile Include="src\luw\opencl_kernels_surface_ibm.cpp" />
+    <ClCompile Include="src\luw\particle_advection.cpp" />
+    <ClCompile Include="src\luw\particle_advection_config.cpp" />
+    <ClCompile Include="src\luw\physical_fields.cpp" />
+    <ClCompile Include="src\luw\physical_output.cpp" />
+    <ClCompile Include="src\luw\physics.cpp" />
+    <ClCompile Include="src\luw\probes.cpp" />
+    <ClCompile Include="src\luw\profile_boundaries.cpp" />
+    <ClCompile Include="src\luw\profile_inflow.cpp" />
+    <ClCompile Include="src\luw\progress.cpp" />
+    <ClCompile Include="src\luw\report.cpp" />
+    <ClCompile Include="src\luw\run_report.cpp" />
+    <ClCompile Include="src\luw\samples.cpp" />
+    <ClCompile Include="src\luw\schedule.cpp" />
+    <ClCompile Include="src\luw\settings_reader.cpp" />
+    <ClCompile Include="src\luw\surface_ibm.cpp" />
+    <ClCompile Include="src\luw\surface_ibm_config.cpp" />
+    <ClCompile Include="src\luw\surface_ibm_geometry.cpp" />
+    <ClCompile Include="src\luw\terrain.cpp" />
+    <ClCompile Include="src\luw\thermal_bc.cpp" />
+    <ClCompile Include="src\luw\thermal_bc_runtime.cpp" />
+    <ClCompile Include="src\luw\uniform_boundaries.cpp" />
+    <ClCompile Include="src\luw\uniform_outputs.cpp" />
+    <ClCompile Include="src\luw\uniform_run.cpp" />
+    <ClCompile Include="src\luw\vk_inlet.cpp" />
+    <ClCompile Include="src\luw\vk_inlet_settings.cpp" />
+    <ClCompile Include="src\luw\vtk_output.cpp" />
+    <ClCompile Include="src\luw\worker_threads.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\defines.hpp" />
+    <ClInclude Include="src\info.hpp" />
+    <ClInclude Include="src\lbm.hpp" />
+    <ClInclude Include="src\opencl.hpp" />
+    <ClInclude Include="src\setup.hpp" />
+    <ClInclude Include="src\units.hpp" />
+    <ClInclude Include="src\utilities.hpp" />
+    <ClInclude Include="src\luw\boundaries.hpp" />
+    <ClInclude Include="src\luw\case_dump.hpp" />
+    <ClInclude Include="src\luw\case_runner.hpp" />
+    <ClInclude Include="src\luw\config_dump.hpp" />
+    <ClInclude Include="src\luw\console_log.hpp" />
+    <ClInclude Include="src\luw\context.hpp" />
+    <ClInclude Include="src\luw\damping_layers.hpp" />
+    <ClInclude Include="src\luw\deck.hpp" />
+    <ClInclude Include="src\luw\domain.hpp" />
+    <ClInclude Include="src\luw\features.hpp" />
+    <ClInclude Include="src\luw\fluxcorrection.hpp" />
+    <ClInclude Include="src\luw\geometry.hpp" />
+    <ClInclude Include="src\luw\inflow_data.hpp" />
+    <ClInclude Include="src\luw\interpolation.hpp" />
+    <ClInclude Include="src\luw\interpolation_hd.hpp" />
+    <ClInclude Include="src\luw\lattice_config.hpp" />
+    <ClInclude Include="src\luw\launch.hpp" />
+    <ClInclude Include="src\luw\memory_fit.hpp" />
+    <ClInclude Include="src\luw\nested_grid_plan.hpp" />
+    <ClInclude Include="src\luw\nested_interface.hpp" />
+    <ClInclude Include="src\luw\nested_run.hpp" />
+    <ClInclude Include="src\luw\nested_runtime.hpp" />
+    <ClInclude Include="src\luw\nested_solver.hpp" />
+    <ClInclude Include="src\luw\opencl_kernels.hpp" />
+    <ClInclude Include="src\luw\particle_advection.hpp" />
+    <ClInclude Include="src\luw\particle_advection_config.hpp" />
+    <ClInclude Include="src\luw\patch_fields.hpp" />
+    <ClInclude Include="src\luw\physical_fields.hpp" />
+    <ClInclude Include="src\luw\physical_output.hpp" />
+    <ClInclude Include="src\luw\physics.hpp" />
+    <ClInclude Include="src\luw\probes.hpp" />
+    <ClInclude Include="src\luw\progress.hpp" />
+    <ClInclude Include="src\luw\report.hpp" />
+    <ClInclude Include="src\luw\run_report.hpp" />
+    <ClInclude Include="src\luw\samples.hpp" />
+    <ClInclude Include="src\luw\schedule.hpp" />
+    <ClInclude Include="src\luw\settings.hpp" />
+    <ClInclude Include="src\luw\status_line.hpp" />
+    <ClInclude Include="src\luw\surface_ibm.hpp" />
+    <ClInclude Include="src\luw\surface_ibm_config.hpp" />
+    <ClInclude Include="src\luw\surface_ibm_geometry.hpp" />
+    <ClInclude Include="src\luw\temperature_limits.hpp" />
+    <ClInclude Include="src\luw\terrain.hpp" />
+    <ClInclude Include="src\luw\thermal_bc.hpp" />
+    <ClInclude Include="src\luw\uniform_run.hpp" />
+    <ClInclude Include="src\luw\vk_inlet.hpp" />
+    <ClInclude Include="src\luw\vk_inlet_settings.hpp" />
+    <ClInclude Include="src\luw\vtk_output.hpp" />
+    <ClInclude Include="src\luw\worker_threads.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="src\resource.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="src\icon.ico" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
