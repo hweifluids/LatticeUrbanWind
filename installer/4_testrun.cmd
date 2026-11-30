@@ -7,7 +7,7 @@ set "LUW_HOME=%LUW_ROOT%"
 set "LAUNCHER=%LUW_ROOT%\bin\luw.exe"
 set "STUDIO=%LUW_ROOT%\bin\luw_studio.exe"
 set "COOLLBM=%LUW_ROOT%\core\cfd_core\CoolLBM\bin\CoolLBM.exe"
-set "CULBM=%LUW_ROOT%\core\cfd_core\CoolLBM\bin\CULBM.exe"
+set "COOLLBM_LUW=%LUW_ROOT%\core\cfd_core\luw_adapter\bin\CoolLBM_LUW.exe"
 set "FLUIDX3D=%LUW_ROOT%\core\cfd_core\FluidX3D\bin\FluidX3D.exe"
 if not defined LUW_ENABLE_FLUIDX3D set "LUW_ENABLE_FLUIDX3D=OFF"
 if /I "%LUW_ENABLE_FLUIDX3D%"=="ON" (
@@ -33,8 +33,8 @@ if not exist "%COOLLBM%" (
   echo Default CoolLBM solver not found: %COOLLBM%
   exit /b 1
 )
-if not exist "%CULBM%" (
-  echo Default CULBM LUW shell not found: %CULBM%
+if not exist "%COOLLBM_LUW%" (
+  echo Default CoolLBM for LatticeUrbanWind executable not found: %COOLLBM_LUW%
   exit /b 1
 )
 if /I "%LUW_ENABLE_FLUIDX3D%"=="ON" if not exist "%FLUIDX3D%" (

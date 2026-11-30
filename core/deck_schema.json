@@ -326,9 +326,9 @@
       "key": "cfd_solver",
       "label": "CFD solver",
       "section": "cfd",
-      "help": "Select CULBM (the default) or explicitly opt in to FluidX3D 3.5 (OpenCL backend with full CULBM deck feature parity, including SurfaceIBM, vertical nesting, SGS, wall model, and particle advection).",
+      "help": "Select CoolLBM for LatticeUrbanWind (coollbm, default; legacy alias culbm) or explicitly opt in to the legacy FluidX3D OpenCL backend.",
       "kind": "enum",
-      "enum_values": ["culbm", "fluidx3d"],
+      "enum_values": ["coollbm", "culbm", "fluidx3d"],
       "quoted": true
     },
     {

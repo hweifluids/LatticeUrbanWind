@@ -76,11 +76,12 @@ if(NOT _luw_enumerated_with_git)
 endif()
 list(REMOVE_DUPLICATES _luw_python_files)
 
-# CoolLBM keeps four Python programs for offline validation/reporting only.  They
-# are not installed, launched, or imported by LUW production code.  Keep this
-# allowlist exact so that any new Python source still fails the gate.
+# CoolLBM and its LUW adapter keep four Python programs for offline validation
+# and reporting only.  They are not installed, launched, or imported by LUW
+# production code.  Keep this allowlist exact so that any new Python source
+# still fails the gate.
 set(_luw_allowed_offline_python
-    "${_luw_root}/core/cfd_core/CoolLBM/tests/compare_backends.py"
+    "${_luw_root}/core/cfd_core/luw_adapter/tests/compare_backends.py"
     "${_luw_root}/core/cfd_core/CoolLBM/tests/compare_physical_vtk.py"
     "${_luw_root}/core/cfd_core/CoolLBM/validation/gea/analyze_results.py"
     "${_luw_root}/core/cfd_core/CoolLBM/validation/gea/report/build_report.py"
@@ -102,7 +103,7 @@ endif()
 # rejected; it does not execute an interpreter and is part of the public console
 # contract.
 set(_luw_runtime_sources)
-foreach(_relative_root IN ITEMS cmake core/cfd_core/CoolLBM gui installer src)
+foreach(_relative_root IN ITEMS cmake core/cfd_core/CoolLBM core/cfd_core/luw_adapter gui installer src)
     set(_owned_root "${_luw_root}/${_relative_root}")
     if(NOT EXISTS "${_owned_root}")
         continue()
@@ -166,4 +167,4 @@ if(_luw_runtime_violations)
         "  ${_runtime_file_list}")
 endif()
 
-message(STATUS "Python-free production source gate passed (4 offline CULBM analysis scripts allowlisted)")
+message(STATUS "Python-free production source gate passed (4 offline CoolLBM/adapter analysis scripts allowlisted)")

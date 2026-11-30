@@ -1,0 +1,4 @@
+[submodule "core/cfd_core/CoolLBM"]
+	path = core/cfd_core/CoolLBM
+	url = https://github.com/hweifluids/CoolLBM.git
+	branch = main

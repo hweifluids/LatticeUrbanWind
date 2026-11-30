@@ -63,8 +63,8 @@ QString executableName(const QString& baseName) {
 
 QString fakeSolverName() {
     const QString base = QFileInfo(QCoreApplication::applicationFilePath()).completeBaseName();
-    if (base.compare(QStringLiteral("CULBM"), Qt::CaseInsensitive) == 0) {
-        return QStringLiteral("CULBM");
+    if (base.compare(QStringLiteral("CoolLBM_LUW"), Qt::CaseInsensitive) == 0) {
+        return QStringLiteral("CoolLBM_LUW");
     }
     if (base.compare(QStringLiteral("CoolLBM"), Qt::CaseInsensitive) == 0) {
         return QStringLiteral("CoolLBM");
@@ -81,7 +81,7 @@ int runFakeSolver(const QString& solverName, const QStringList& arguments) {
     for (qsizetype index = 1; index < arguments.size(); ++index) {
         std::cout << "FAKE_SOLVER_ARG=" << arguments.at(index).toUtf8().constData() << '\n';
     }
-    if (solverName == QStringLiteral("CULBM")) return 41;
+    if (solverName == QStringLiteral("CoolLBM_LUW")) return 41;
     if (solverName == QStringLiteral("CoolLBM")) return 43;
     return 42;
 }
@@ -149,13 +149,13 @@ int main(int argc, char* argv[]) {
         QTemporaryDir root;
         require(root.isValid(), "failed to create temporary LUW_HOME");
         installDeckSchema(root);
-        const QString culbmPath = installFakeSolver(
-            root, QStringLiteral("CoolLBM"), QStringLiteral("CULBM"));
+        const QString luwAdapterPath = installFakeSolver(
+            root, QStringLiteral("luw_adapter"), QStringLiteral("CoolLBM_LUW"));
         const QString coollbmPath = installFakeSolver(
             root, QStringLiteral("CoolLBM"), QStringLiteral("CoolLBM"));
         const QString fluidPath = installFakeSolver(
             root, QStringLiteral("FluidX3D"), QStringLiteral("FluidX3D"));
-        const QString culbmDirectory = QFileInfo(culbmPath).absolutePath();
+        const QString luwAdapterDirectory = QFileInfo(luwAdapterPath).absolutePath();
         const QString coollbmDirectory = QFileInfo(coollbmPath).absolutePath();
         const QString fluidDirectory = QFileInfo(fluidPath).absolutePath();
 
@@ -191,13 +191,13 @@ int main(int argc, char* argv[]) {
         require(QDir::setCurrent(caseDirectory), "failed to enter temporary case directory");
 
         const InvocationResult defaultResult = invoke({"default.luw", "--probe"});
-        require(defaultResult.code == 41, "missing cfd_solver did not select CULBM");
+        require(defaultResult.code == 41, "missing cfd_solver did not select CoolLBM_LUW");
         require(defaultResult.error.empty(), "default run unexpectedly wrote to stderr");
-        requireContains(defaultResult.output, "FAKE_SOLVER=CULBM",
-                        "default run did not launch CULBM");
+        requireContains(defaultResult.output, "FAKE_SOLVER=CoolLBM_LUW",
+                        "default run did not launch CoolLBM_LUW");
         requireContains(defaultResult.output,
-                        "FAKE_SOLVER_CWD=" + culbmDirectory.toStdString(),
-                        "CULBM working directory was not preserved");
+                        "FAKE_SOLVER_CWD=" + luwAdapterDirectory.toStdString(),
+                        "CoolLBM_LUW working directory was not preserved");
         requireContains(defaultResult.output,
                         QFileInfo(defaultDeck).absoluteFilePath().toStdString(),
                         "relative deck was not forwarded as an absolute path");
@@ -205,16 +205,16 @@ int main(int argc, char* argv[]) {
                         "additional solver argument was not forwarded");
 
         const InvocationResult ibmResult = invoke({"ibm.luw"});
-        require(ibmResult.code == 41, "IBM-enabled CULBM run failed");
-        requireContains(ibmResult.output, "FAKE_SOLVER=CULBM",
-                        "IBM-enabled run did not launch CULBM");
+        require(ibmResult.code == 41, "IBM-enabled legacy culbm deck run failed");
+        requireContains(ibmResult.output, "FAKE_SOLVER=CoolLBM_LUW",
+                        "IBM-enabled legacy culbm deck did not launch CoolLBM_LUW");
         requireContains(ibmResult.output, QFileInfo(ibmDeck).absoluteFilePath().toStdString(),
                         "IBM deck path was not forwarded");
 
         const InvocationResult aliasResult = invoke({"coollbm-alias.luw"});
-        require(aliasResult.code == 41, "cfd_solver=coollbm alias run failed");
-        requireContains(aliasResult.output, "FAKE_SOLVER=CULBM",
-                        "cfd_solver=coollbm did not launch CULBM LUW shell");
+        require(aliasResult.code == 41, "cfd_solver=coollbm run failed");
+        requireContains(aliasResult.output, "FAKE_SOLVER=CoolLBM_LUW",
+                        "cfd_solver=coollbm did not launch CoolLBM_LUW");
         requireContains(aliasResult.output, QFileInfo(coollbmAliasDeck).absoluteFilePath().toStdString(),
                         "cfd_solver=coollbm deck path was not forwarded");
 
@@ -254,11 +254,11 @@ int main(int argc, char* argv[]) {
                         "invalid solver error omitted the configured value");
 
         const InvocationResult blankSolverResult = invoke({"blank-solver.luw"});
-        require(blankSolverResult.code == 41, "blank cfd_solver did not default to CULBM");
+        require(blankSolverResult.code == 41, "blank cfd_solver did not default to CoolLBM_LUW");
         require(blankSolverResult.error.empty(),
                 "blank cfd_solver default unexpectedly wrote to stderr");
-        requireContains(blankSolverResult.output, "FAKE_SOLVER=CULBM",
-                        "blank cfd_solver did not launch CULBM");
+        requireContains(blankSolverResult.output, "FAKE_SOLVER=CoolLBM_LUW",
+                        "blank cfd_solver did not launch CoolLBM_LUW");
 
         const InvocationResult invalidIbmResult = invoke({"invalid-ibm.luw"});
         require(invalidIbmResult.code == 2, "invalid ibm_enabler was not rejected");
@@ -280,7 +280,7 @@ int main(int argc, char* argv[]) {
         requireContains(helpResult.output, "CoolLBM for LatticeUrbanWind",
                         "runluw help omitted the default solver");
 
-        require(QFile::remove(culbmPath), "failed to remove fake CULBM executable");
+        require(QFile::remove(luwAdapterPath), "failed to remove fake CoolLBM_LUW executable");
         const InvocationResult noFallbackResult = invoke({"default.luw"});
         require(noFallbackResult.code == 1,
                 "missing default CoolLBM for LatticeUrbanWind executable unexpectedly fell back to FluidX3D");
@@ -288,7 +288,7 @@ int main(int argc, char* argv[]) {
                         "selected CoolLBM for LatticeUrbanWind executable not found",
                         "missing CoolLBM for LatticeUrbanWind error did not identify the selected backend");
         requireNotContains(noFallbackResult.output, "FAKE_SOLVER=FluidX3D",
-                           "missing CULBM executable fell back to FluidX3D");
+                           "missing CoolLBM_LUW executable fell back to FluidX3D");
 
         std::cout << "runluw solver-selection tests passed.\n";
         return 0;

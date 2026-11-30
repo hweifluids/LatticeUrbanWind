@@ -15,7 +15,7 @@ LUW supports three run modes with text-based configuration files and reproducibl
 
 Just leave terrain and building dataset in the correct folder, edit the configuration to setup the case, and enjoy the wind field results in shorter than a cup of coffee time.
 
-The active default solver is **CULBM**, the CUDA LBM module in this repository. **FluidX3D** is retained as a separate, frozen OpenCL backend that is exposed only by explicit opt-in.
+The active default solver is **CoolLBM for LatticeUrbanWind**, built from the LUW adapter (`core/cfd_core/luw_adapter/`) linking the standalone [**CoolLBM**](https://github.com/hweifluids/CoolLBM) CUDA LBM engine mounted as a Git submodule at `core/cfd_core/CoolLBM`. **FluidX3D** is retained as a separate, legacy OpenCL backend that is exposed only by explicit opt-in.
 
 It is designed for both Windows and Linux with GPU acceleration.
 
@@ -25,15 +25,16 @@ It is designed for both Windows and Linux with GPU acceleration.
 - Native command-line tools and Qt GUI for inspection, preprocessing, voxelization, orchestration, and postprocessing.
 - Three run modes: NWP-LBMLES, Dataset generation, and Profile research.
 - Built-in helpers for postprocessing and exporting results to VTK/NetCDF.
-- CULBM is the default CUDA backend; frozen FluidX3D is disabled by default and remains a separate explicit OpenCL option.
-- Optional CULBM SurfaceIBM support for static hydrodynamic surfaces; it is disabled by default.
+- **CoolLBM** (`https://github.com/hweifluids/CoolLBM`) is pulled as a Git submodule and powers the default CUDA backend (`CoolLBM for LatticeUrbanWind`); legacy FluidX3D is disabled by default and remains a separate explicit OpenCL option.
+- Optional CoolLBM SurfaceIBM, log-law wall modeling, vertical grid nesting, and simultaneous GPU Lagrangian particle advection.
 
 ## System Requirements
 
 - OS: Windows 10/11 or Linux.
+- Git with submodule support (`git clone --recurse-submodules`).
 - CMake 3.24+ and a C++20 compiler.
 - Qt 6.8+, VTK 9.x, GDAL/OGR/GEOS, NetCDF, and their native development libraries for the CLI and GUI.
-- CUDA Toolkit 12.0+ and a compatible NVIDIA driver for the default CULBM backend.
+- CUDA Toolkit 12.0+ and a compatible NVIDIA driver for the default CoolLBM backend.
 - An OpenCL runtime and suitable device driver for optional preprocessing acceleration; it is also required when the separate FluidX3D backend is enabled.
 - Visual Studio C++ Build Tools on Windows, or GCC/Clang and the usual native build tools on Linux.
 
@@ -55,7 +56,21 @@ set LUW_CMAKE_PREFIX_PATH=C:\Qt\6.8.0\msvc2022_64;C:\native\VTK-install
 install_win.cmd
 ```
 
-Python is not a production dependency. Four Python scripts retained under `core/cfd_core/CULBM/` are optional, offline validation/reporting utilities only; the installer, `luw`, `runluw`, and LUW Studio never invoke them.
+Python is not a production dependency. Four Python scripts retained under `core/cfd_core/luw_adapter/` and `core/cfd_core/CoolLBM/` are optional, offline validation/reporting utilities only; the installer, `luw`, `runluw`, and LUW Studio never invoke them.
+
+## Cloning
+
+Clone with submodules so the standalone [CoolLBM](https://github.com/hweifluids/CoolLBM) engine is fetched into `core/cfd_core/CoolLBM`:
+
+```bash
+git clone --recurse-submodules https://github.com/hweifluids/LatticeUrbanWind.git
+```
+
+If you already cloned without `--recurse-submodules`, initialize it with:
+
+```bash
+git submodule update --init --recursive
+```
 
 ## Installation
 
@@ -73,8 +88,8 @@ This runs the staged native installer scripts in `installer/`:
 1. `0_detect_env.cmd` - checks the native toolchain and OpenCL runtime.
 2. `1_env_var.cmd` - sets `LUW_HOME` and adds `%LUW_HOME%\bin` to `PATH`.
 3. `2_build_native.cmd` - configures, builds, and installs the C++20 CLI and GUI.
-4. `3_compile_cfdcore.cmd` - builds the default CULBM solver; FluidX3D is built only when `LUW_ENABLE_FLUIDX3D=ON`.
-5. `4_testrun.cmd` - checks the installed launcher, GUI runtime, and CULBM; it checks FluidX3D only when explicitly enabled.
+4. `3_compile_cfdcore.cmd` - builds the default CoolLBM solver and CoolLBM for LatticeUrbanWind adapter; FluidX3D is built only when `LUW_ENABLE_FLUIDX3D=ON`.
+5. `4_testrun.cmd` - checks the installed launcher, GUI runtime, CoolLBM, and CoolLBM for LatticeUrbanWind; it checks FluidX3D only when explicitly enabled.
 
 ### Linux
 
@@ -90,13 +105,13 @@ This executes the numbered scripts in `installer/`:
 1. `0_detect_env.sh` - checks the native toolchain and OpenCL runtime.
 2. `1_env_var.sh` - sets `LUW_HOME` and updates `PATH` in shell profiles.
 3. `2_build_native.sh` - configures, builds, and installs the C++20 CLI and GUI.
-4. `3_compile_cfdcore.sh` - builds the default CULBM solver; FluidX3D is built only when `LUW_ENABLE_FLUIDX3D=ON`.
+4. `3_compile_cfdcore.sh` - builds the default CoolLBM solver and CoolLBM for LatticeUrbanWind adapter; FluidX3D is built only when `LUW_ENABLE_FLUIDX3D=ON`.
 5. `3_detect_opencl.sh` - runs the native OpenCL device diagnostic.
-6. `4_testrun.sh` - checks the installed launcher, GUI runtime, and CULBM; it checks FluidX3D only when explicitly enabled.
+6. `4_testrun.sh` - checks the installed launcher, GUI runtime, CoolLBM, and CoolLBM for LatticeUrbanWind; it checks FluidX3D only when explicitly enabled.
 
 ### Manual staged build
 
-Set `LUW_HOME` to the repository root and add its `bin` directory to `PATH`, then run both build stages. Stage 2 builds the native CLI/GUI; stage 3 builds the self-contained CULBM package. Neither stage reads or builds FluidX3D by default.
+Set `LUW_HOME` to the repository root and add its `bin` directory to `PATH`, then run both build stages. Stage 2 builds the native CLI/GUI; stage 3 builds CoolLBM (from the `core/cfd_core/CoolLBM` submodule) together with CoolLBM for LatticeUrbanWind (`core/cfd_core/luw_adapter`). Neither stage reads or builds FluidX3D by default.
 
 Windows:
 
@@ -183,7 +198,7 @@ z_limit = 500
 midmesh_basesize = 10
 
 // CFD Controls
-cfd_solver = "culbm"
+cfd_solver = "coollbm"
 ibm_enabler = false
 n_gpu = [2, 1, 1]
 mesh_control = "gpu_memory"
@@ -200,9 +215,10 @@ Deck files are sectioned and order-insensitive. During parsing, common bool-like
 
 Solver selection is explicit and stable:
 
-- A missing `cfd_solver` field, or `cfd_solver = "culbm"`, runs CULBM.
-- `cfd_solver = "fluidx3d"` selects the frozen FluidX3D backend only when that separate executable was installed through explicit opt-in; otherwise startup fails without falling back to CULBM.
-- SurfaceIBM is implemented only by CULBM. `ibm_enabler` defaults to `false`; setting it to `true` while selecting FluidX3D is rejected before solver launch.
+- A missing `cfd_solver` field, `cfd_solver = "coollbm"`, or legacy `cfd_solver = "culbm"` runs CoolLBM for LatticeUrbanWind (`CoolLBM_LUW`).
+- Standalone `*.coollbm` TOML decks run `CoolLBM` directly.
+- `cfd_solver = "fluidx3d"` selects the legacy FluidX3D backend only when that separate executable was installed through explicit opt-in; otherwise startup fails without falling back to CoolLBM.
+- SurfaceIBM is implemented by CoolLBM. `ibm_enabler` defaults to `false`; setting it to `true` while selecting FluidX3D is rejected before solver launch.
 
 ### 4) Run the preprocessing pipeline
 
@@ -229,7 +245,7 @@ On Windows or Linux:
 runluw conf.luw
 ```
 
-`runluw` reads `cfd_solver` from the deck, defaults to CULBM when the field is absent, locates the selected executable, and forwards the deck path and any remaining solver arguments. FluidX3D is used only when the deck explicitly selects it and its opt-in executable exists; a missing selected backend is an error and never causes solver fallback.
+`runluw` reads `cfd_solver` from the deck, defaults to CoolLBM for LatticeUrbanWind when the field is absent (or invokes `CoolLBM` directly for `*.coollbm` decks), locates the selected executable, and forwards the deck path and any remaining solver arguments. FluidX3D is used only when the deck explicitly selects it and its opt-in executable exists; a missing selected backend is an error and never causes solver fallback.
 
 ### 6) Postprocess (optional)
 
@@ -266,8 +282,8 @@ Key fields (common across modes):
 - `cut_lon_manual`, `cut_lat_manual` - geographic crop window
 - `utm_crs` / `utm_epsg` - target projection
 - `base_height`, `z_limit` - vertical domain setup
-- `cfd_solver` - `culbm` (default, including when omitted) or explicitly `fluidx3d`
-- `ibm_enabler` - optional CULBM SurfaceIBM master switch; default `false`
+- `cfd_solver` - `coollbm` (default, including when omitted; legacy alias `culbm`) or explicitly `fluidx3d`
+- `ibm_enabler` - optional CoolLBM SurfaceIBM master switch; default `false`
 - `n_gpu`, `mesh_control`, `gpu_memory`, `cell_size` - CFD controls
 
 ## CLI Tools
@@ -281,7 +297,7 @@ Key fields (common across modes):
 | `luwvox` | Voxelize geometry for CFD |
 | `luwval` | Pre-run validation |
 | `makeluw` | Run the full preprocessing chain |
-| `runluw` | Run the deck-selected CFD backend (CULBM by default) |
+| `runluw` | Run the deck-selected CFD backend (CoolLBM for LatticeUrbanWind by default) |
 | `transluw` | Translate VTK outputs to a common origin |
 | `visluw` | Section plots + optional NetCDF export |
 | `vtk2nc` | Convert VTK to NetCDF |
@@ -289,12 +305,12 @@ Key fields (common across modes):
 
 ## Python Boundary
 
-The production source and runtime path are Python-free. The following four files are deliberately retained for offline CULBM validation, comparison, and report generation; they are not installed as production commands and are not called by the CLI, GUI, preprocessing, postprocessing, or solver launcher:
+The production source and runtime path are Python-free. The following four files are deliberately retained for offline CoolLBM/adapter validation, comparison, and report generation; they are not installed as production commands and are not called by the CLI, GUI, preprocessing, postprocessing, or solver launcher:
 
-- `core/cfd_core/CULBM/tests/compare_backends.py`
-- `core/cfd_core/CULBM/tests/compare_physical_vtk.py`
-- `core/cfd_core/CULBM/validation/gea/analyze_results.py`
-- `core/cfd_core/CULBM/validation/gea/report/build_report.py`
+- `core/cfd_core/luw_adapter/tests/compare_backends.py`
+- `core/cfd_core/CoolLBM/tests/compare_physical_vtk.py`
+- `core/cfd_core/CoolLBM/validation/gea/analyze_results.py`
+- `core/cfd_core/CoolLBM/validation/gea/report/build_report.py`
 
 Using those optional analysis programs requires a separately managed Python environment, but ordinary LUW installation and operation do not.
 
@@ -305,7 +321,7 @@ LatticeUrbanWind/
   bin/                native CLI and compatibility wrappers
   src/                C++20 CLI, orchestration, preprocessing, and postprocessing
   gui/                native Qt/VTK LUW Studio
-  core/cfd_core/      active CULBM + separately opt-in FluidX3D
+  core/cfd_core/      CoolLBM Git submodule + luw_adapter (CoolLBM for LatticeUrbanWind) + opt-in legacy FluidX3D
   installer/          staged native build and runtime checks
   examples/           working examples
   project_template/   starter project layout
@@ -359,4 +375,4 @@ This project is developed with funding and support from the National Meteorologi
 
 ## License
 
-LatticeUrbanWind is released under the custom terms in `LICENSE.md`. CULBM is independently licensed by `core/cfd_core/CULBM/LICENSE.md`; use or distribution of LatticeUrbanWind with CULBM must satisfy both licenses. If the separate optional FluidX3D backend is explicitly enabled, used or distributed, `core/cfd_core/FluidX3D/LICENSE.md` additionally applies.
+LatticeUrbanWind is released under the custom terms in `LICENSE.md`. CoolLBM is independently licensed by `core/cfd_core/CoolLBM/LICENSE.md`; use or distribution of LatticeUrbanWind with CoolLBM must satisfy both licenses. If the separate optional FluidX3D backend is explicitly enabled, used or distributed, `core/cfd_core/FluidX3D/LICENSE.md` additionally applies.

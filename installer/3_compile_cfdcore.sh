@@ -5,10 +5,11 @@ SCRIPT_PATH=$(readlink -f "$0")
 SCRIPT_DIR=$(dirname "$SCRIPT_PATH")
 LUW_ROOT=$(dirname "$SCRIPT_DIR")
 COOLLBM_ROOT="$LUW_ROOT/core/cfd_core/CoolLBM"
-COOLLBM_BUILD="$COOLLBM_ROOT/build-installer"
+LUW_ADAPTER_ROOT="$LUW_ROOT/core/cfd_core/luw_adapter"
+LUW_ADAPTER_BUILD="$LUW_ADAPTER_ROOT/build-installer"
 FLUIDX3D_BUILD="$LUW_ROOT/core/cfd_core/FluidX3D/make.sh"
 LUW_CFD_BUILD_JOBS=${LUW_CFD_BUILD_JOBS:-${LUW_BUILD_JOBS:-2}}
-LUW_COOLLBM_REQUIRE_MPI=${LUW_COOLLBM_REQUIRE_MPI:-${LUW_CULBM_REQUIRE_MPI:-OFF}}
+LUW_COOLLBM_REQUIRE_MPI=${LUW_COOLLBM_REQUIRE_MPI:-OFF}
 LUW_ENABLE_FLUIDX3D=${LUW_ENABLE_FLUIDX3D:-OFF}
 case "$LUW_ENABLE_FLUIDX3D" in
   [Oo][Nn]) LUW_ENABLE_FLUIDX3D=ON ;;
@@ -24,24 +25,29 @@ if ! command -v cmake >/dev/null 2>&1; then
   exit 2
 fi
 if [ ! -f "$COOLLBM_ROOT/CMakeLists.txt" ]; then
-  echo "Cannot find CoolLBM source tree: $COOLLBM_ROOT" >&2
+  echo "Cannot find CoolLBM submodule source tree: $COOLLBM_ROOT" >&2
+  echo "Run: git submodule update --init --recursive" >&2
   exit 1
 fi
-echo "Configuring the default CoolLBM solver and LUW compatibility shell..."
-cmake -S "$COOLLBM_ROOT" -B "$COOLLBM_BUILD" \
+if [ ! -f "$LUW_ADAPTER_ROOT/CMakeLists.txt" ]; then
+  echo "Cannot find CoolLBM for LatticeUrbanWind adapter source tree: $LUW_ADAPTER_ROOT" >&2
+  exit 1
+fi
+echo "Configuring CoolLBM and CoolLBM for LatticeUrbanWind..."
+cmake -S "$LUW_ADAPTER_ROOT" -B "$LUW_ADAPTER_BUILD" \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
   -DCOOLLBM_REQUIRE_MPI="$LUW_COOLLBM_REQUIRE_MPI"
-cmake --build "$COOLLBM_BUILD" --config Release --target CoolLBM CULBM \
+cmake --build "$LUW_ADAPTER_BUILD" --config Release --target CoolLBM CoolLBM_LUW \
   --parallel "$LUW_CFD_BUILD_JOBS"
 if [ ! -x "$COOLLBM_ROOT/bin/CoolLBM" ]; then
   echo "CoolLBM build completed without producing: $COOLLBM_ROOT/bin/CoolLBM" >&2
   exit 1
 fi
-if [ ! -x "$COOLLBM_ROOT/bin/CULBM" ]; then
-  echo "CoolLBM LUW shell build completed without producing: $COOLLBM_ROOT/bin/CULBM" >&2
+if [ ! -x "$LUW_ADAPTER_ROOT/bin/CoolLBM_LUW" ]; then
+  echo "CoolLBM for LatticeUrbanWind build completed without producing: $LUW_ADAPTER_ROOT/bin/CoolLBM_LUW" >&2
   exit 1
 fi
-echo "CoolLBM solver and CULBM LUW shell build succeeded."
+echo "CoolLBM and CoolLBM for LatticeUrbanWind build succeeded."
 
 if [ "$LUW_ENABLE_FLUIDX3D" != "ON" ]; then
   echo "FluidX3D build skipped. Set LUW_ENABLE_FLUIDX3D=ON to build that separate optional backend."

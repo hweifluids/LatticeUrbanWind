@@ -38,6 +38,6 @@ cmake --build gui/build --config Release
 - `examples/`
 - `core/deck_schema.json`
 
-GUI 通过原生 `luw` 调度器运行前处理、求解和后处理，不启动或嵌入 Python。求解器按 deck 的 `cfd_solver` 选择：字段缺失或值为 `culbm` 时使用活动的默认 CULBM；只有显式写为 `fluidx3d` 且已通过 `LUW_ENABLE_FLUIDX3D=ON` 单独安装该后端时，才使用冻结的可选 FluidX3D。所选可执行文件缺失时明确失败，不回退到另一求解器。
+GUI 通过原生 `luw` 调度器运行前处理、求解和后处理，不启动或嵌入 Python。求解器按 deck 的 `cfd_solver` 选择：字段缺失、值为 `coollbm` 或兼容旧值 `culbm` 时使用默认的 CoolLBM for LatticeUrbanWind；只有显式写为 `fluidx3d` 且已通过 `LUW_ENABLE_FLUIDX3D=ON` 单独安装该后端时，才使用遗留的可选 FluidX3D。所选可执行文件缺失时明确失败，不回退到另一求解器。
 
-SurfaceIBM 仅由 CULBM 支持，`ibm_enabler` 默认为 `false`。GUI 会阻止在 FluidX3D 被选中时启用 IBM，也会阻止 IBM 已启用的 deck 切换到 FluidX3D。仓库保留的四个 CULBM Python 分析脚本只用于离线验证，不属于 GUI 或生产运行链。
+SurfaceIBM 仅由 CoolLBM 支持，`ibm_enabler` 默认为 `false`。GUI 会阻止在 FluidX3D 被选中时启用 IBM，也会阻止 IBM 已启用的 deck 切换到 FluidX3D。仓库保留的四个 CoolLBM/适配层 Python 分析脚本只用于离线验证，不属于 GUI 或生产运行链。

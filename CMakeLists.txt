@@ -60,12 +60,17 @@ if(LUW_BUILD_TESTS)
 endif()
 
 # CFD solvers are independently built native modules.  The default product
-# source view contains CoolLBM (and its LUW-compatible CULBM shell) only;
-# expose FluidX3D build entry points solely when explicitly requested.
+# source view contains the LUW adapter shell (CoolLBM for LatticeUrbanWind)
+# plus the CoolLBM Git submodule when initialized; expose legacy FluidX3D
+# build entry points solely when explicitly requested.
 set(LUW_CFD_CORE_SOURCE_FILES
-    core/cfd_core/CoolLBM/CMakeLists.txt
-    core/cfd_core/CoolLBM/build.ps1
-    core/cfd_core/CoolLBM/build.sh)
+    core/cfd_core/luw_adapter/CMakeLists.txt)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/core/cfd_core/CoolLBM/CMakeLists.txt")
+    list(APPEND LUW_CFD_CORE_SOURCE_FILES
+        core/cfd_core/CoolLBM/CMakeLists.txt
+        core/cfd_core/CoolLBM/build.ps1
+        core/cfd_core/CoolLBM/build.sh)
+endif()
 if(LUW_ENABLE_FLUIDX3D)
     list(APPEND LUW_CFD_CORE_SOURCE_FILES
         core/cfd_core/FluidX3D/CMakeLists.txt

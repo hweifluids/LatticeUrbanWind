@@ -18,27 +18,27 @@ namespace luw::cli {
 namespace {
 
 enum class SolverBackend {
-    Culbm,
+    CoolLbmLuw,
     CoolLbmGeneric,
     FluidX3D
 };
 
 std::optional<SolverBackend> selectSolver(const DeckDocument& deck,
                                           std::ostream& error) {
-    SolverBackend backend = SolverBackend::Culbm;
+    SolverBackend backend = SolverBackend::CoolLbmLuw;
     if (deck.has(QStringLiteral("cfd_solver"))) {
         const QString configured = deck.textOr(QStringLiteral("cfd_solver"))
                                        .trimmed()
                                        .toLower();
-        if (configured.isEmpty() || configured == QStringLiteral("culbm")
-            || configured == QStringLiteral("coollbm")) {
-            backend = SolverBackend::Culbm;
+        if (configured.isEmpty() || configured == QStringLiteral("coollbm")
+            || configured == QStringLiteral("culbm")) {
+            backend = SolverBackend::CoolLbmLuw;
         } else if (configured == QStringLiteral("fluidx3d")) {
             backend = SolverBackend::FluidX3D;
         } else {
             error << "ERROR: invalid cfd_solver='"
                   << configured.toUtf8().toStdString()
-                  << "' (expected 'culbm', 'coollbm', or 'fluidx3d')\n";
+                  << "' (expected 'coollbm', legacy 'culbm', or 'fluidx3d')\n";
             return std::nullopt;
         }
     }
@@ -57,7 +57,7 @@ std::optional<SolverBackend> selectSolver(const DeckDocument& deck,
 
 QString backendDisplayName(SolverBackend backend) {
     if (backend == SolverBackend::CoolLbmGeneric) return QStringLiteral("CoolLBM");
-    return backend == SolverBackend::Culbm
+    return backend == SolverBackend::CoolLbmLuw
         ? QStringLiteral("CoolLBM for LatticeUrbanWind")
         : QStringLiteral("FluidX3D");
 }
@@ -65,8 +65,8 @@ QString backendDisplayName(SolverBackend backend) {
 QString backendExecutableName(SolverBackend backend) {
     QString name = (backend == SolverBackend::CoolLbmGeneric)
         ? QStringLiteral("CoolLBM")
-        : (backend == SolverBackend::Culbm
-               ? QStringLiteral("CULBM")
+        : (backend == SolverBackend::CoolLbmLuw
+               ? QStringLiteral("CoolLBM_LUW")
                : QStringLiteral("FluidX3D"));
 #ifdef _WIN32
     name += QStringLiteral(".exe");
@@ -79,18 +79,8 @@ QString resolveBackendExecutable(const QString& home, SolverBackend backend) {
     if (backend == SolverBackend::CoolLbmGeneric) {
         return QDir(home).filePath(QStringLiteral("core/cfd_core/CoolLBM/bin/") + exeName);
     }
-    if (backend == SolverBackend::Culbm) {
-        const QString primary = QDir(home).filePath(
-            QStringLiteral("core/cfd_core/CoolLBM/bin/") + exeName);
-        if (QFileInfo(primary).isFile()) {
-            return primary;
-        }
-        const QString legacy = QDir(home).filePath(
-            QStringLiteral("core/cfd_core/CULBM/bin/") + exeName);
-        if (QFileInfo(legacy).isFile()) {
-            return legacy;
-        }
-        return primary;
+    if (backend == SolverBackend::CoolLbmLuw) {
+        return QDir(home).filePath(QStringLiteral("core/cfd_core/luw_adapter/bin/") + exeName);
     }
     return QDir(home).filePath(QStringLiteral("core/cfd_core/FluidX3D/bin/") + exeName);
 }

@@ -80,12 +80,8 @@ QString findNativeExecutable(const QString& repoRoot) {
 }
 
 QString findCulbmExecutable(const QString& repoRoot) {
-    const QString coollbmShell = findCfdExecutable(
-        repoRoot, QStringLiteral("CoolLBM"), QStringLiteral("CULBM"));
-    if (!coollbmShell.isEmpty()) {
-        return coollbmShell;
-    }
-    return findCfdExecutable(repoRoot, QStringLiteral("CULBM"), QStringLiteral("CULBM"));
+    return findCfdExecutable(
+        repoRoot, QStringLiteral("luw_adapter"), QStringLiteral("CoolLBM_LUW"));
 }
 
 QString findFluidX3DExecutable(const QString& repoRoot) {

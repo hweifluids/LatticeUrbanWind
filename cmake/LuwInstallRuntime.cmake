@@ -223,34 +223,43 @@ function(luw_configure_install)
     endif()
 
     install(FILES
-        "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/CMakeLists.txt"
-        "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/LICENSE.md"
-        "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/README.md"
-        "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/NOTICE.md"
-        "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/build.ps1"
-        "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/build.sh"
-        DESTINATION core/cfd_core/CoolLBM)
-    install(DIRECTORY "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/src/"
-        DESTINATION core/cfd_core/CoolLBM/src)
-    install(DIRECTORY "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/cmake/"
-        DESTINATION core/cfd_core/CoolLBM/cmake)
-    install(DIRECTORY "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/docs/"
-        DESTINATION core/cfd_core/CoolLBM/docs)
-    install(DIRECTORY "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/examples/"
-        DESTINATION core/cfd_core/CoolLBM/examples)
+        "${CMAKE_SOURCE_DIR}/core/cfd_core/luw_adapter/CMakeLists.txt"
+        DESTINATION core/cfd_core/luw_adapter)
+    install(DIRECTORY "${CMAKE_SOURCE_DIR}/core/cfd_core/luw_adapter/src/"
+        DESTINATION core/cfd_core/luw_adapter/src)
+    if(EXISTS "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/CMakeLists.txt")
+        install(FILES
+            "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/CMakeLists.txt"
+            "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/LICENSE.md"
+            "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/README.md"
+            "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/NOTICE.md"
+            "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/build.ps1"
+            "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/build.sh"
+            DESTINATION core/cfd_core/CoolLBM)
+        install(DIRECTORY "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/src/"
+            DESTINATION core/cfd_core/CoolLBM/src)
+        install(DIRECTORY "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/cmake/"
+            DESTINATION core/cfd_core/CoolLBM/cmake)
+        install(DIRECTORY "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/docs/"
+            DESTINATION core/cfd_core/CoolLBM/docs)
+        install(DIRECTORY "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/examples/"
+            DESTINATION core/cfd_core/CoolLBM/examples)
+    endif()
     if(WIN32)
         set(_luw_coollbm_executable
             "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/bin/CoolLBM.exe")
-        set(_luw_culbm_executable
-            "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/bin/CULBM.exe")
+        set(_luw_adapter_executable
+            "${CMAKE_SOURCE_DIR}/core/cfd_core/luw_adapter/bin/CoolLBM_LUW.exe")
     else()
         set(_luw_coollbm_executable
             "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/bin/CoolLBM")
-        set(_luw_culbm_executable
-            "${CMAKE_SOURCE_DIR}/core/cfd_core/CoolLBM/bin/CULBM")
+        set(_luw_adapter_executable
+            "${CMAKE_SOURCE_DIR}/core/cfd_core/luw_adapter/bin/CoolLBM_LUW")
     endif()
-    install(PROGRAMS "${_luw_coollbm_executable}" "${_luw_culbm_executable}"
+    install(PROGRAMS "${_luw_coollbm_executable}"
         OPTIONAL DESTINATION core/cfd_core/CoolLBM/bin)
+    install(PROGRAMS "${_luw_adapter_executable}"
+        OPTIONAL DESTINATION core/cfd_core/luw_adapter/bin)
     if(LUW_ENABLE_FLUIDX3D)
         if(WIN32)
             set(_luw_fluidx3d_executable

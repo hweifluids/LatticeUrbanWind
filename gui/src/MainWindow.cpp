@@ -2718,8 +2718,8 @@ QVector<MainWindow::TreeNodeInfo> MainWindow::buildTreeNodes() const {
         return !document_->rawValue(key).trimmed().isEmpty();
     };
     QString cfdSolver = document_->typedValue("cfd_solver").toString().trimmed().toLower();
-    if (cfdSolver.isEmpty()) {
-        cfdSolver = QStringLiteral("culbm");
+    if (cfdSolver.isEmpty() || cfdSolver == QStringLiteral("culbm")) {
+        cfdSolver = QStringLiteral("coollbm");
     }
     const QString geometryMode = document_->typedValue("geometry_mode").toString().trimmed();
     const bool showBuildingRepresentation = geometryMode == "0" || geometryMode == "2";
@@ -2815,7 +2815,7 @@ QVector<MainWindow::TreeNodeInfo> MainWindow::buildTreeNodes() const {
     if (boolEnabled("downstream_open_face")) {
         pushNode("bc_downstream_open", "Downstream open", "Downstream open is currently controlled by its parent switch.", "cfd_boundary_conditions");
     }
-    if (cfdSolver == "culbm" && boolEnabled("ibm_enabler")) {
+    if (cfdSolver == "coollbm" && boolEnabled("ibm_enabler")) {
         pushNode(
             "bc_surface_ibm",
             "Surface immersed boundary",
@@ -4419,8 +4419,8 @@ QWidget* MainWindow::createEditor(const FieldSpec& spec) {
         connect(box, &QCheckBox::toggled, this, [this, spec, box](bool value) {
             if (spec.key == "ibm_enabler" && value) {
                 QString solver = document_->typedValue("cfd_solver").toString().trimmed().toLower();
-                if (solver.isEmpty()) {
-                    solver = QStringLiteral("culbm");
+                if (solver.isEmpty() || solver == QStringLiteral("culbm")) {
+                    solver = QStringLiteral("coollbm");
                 }
                 if (solver == "fluidx3d") {
                     const QSignalBlocker blocker(box);
@@ -4438,6 +4438,9 @@ QWidget* MainWindow::createEditor(const FieldSpec& spec) {
     case FieldKind::Enum: {
         auto* combo = new QComboBox();
         for (const QString& value : spec.enumValues) {
+            if (spec.key == "cfd_solver" && value == "culbm") {
+                continue;
+            }
             combo->addItem(displayEnumLabel(spec.key, value), value);
         }
         if (spec.key == "terr_voxel_approach" && combo->view()) {
@@ -4456,7 +4459,7 @@ QWidget* MainWindow::createEditor(const FieldSpec& spec) {
             if (spec.key == "cfd_solver" && selectedValue == "fluidx3d"
                 && rawValueTruthy(document_->rawValue("ibm_enabler"))) {
                 const QSignalBlocker blocker(combo);
-                combo->setCurrentIndex(combo->findData(QStringLiteral("culbm")));
+                combo->setCurrentIndex(combo->findData(QStringLiteral("coollbm")));
                 statusBar()->showMessage(
                     "SurfaceIBM is enabled, so the solver must remain CoolLBM for LatticeUrbanWind.", 7000);
                 return;
@@ -5621,7 +5624,7 @@ QString MainWindow::buildSkeletonText(RunMode mode, const QString& caseName) con
     lines << "preprocess_gpu_device = 0";
     lines << "";
     lines << "// CFD Controls";
-    lines << "cfd_solver = \"culbm\"";
+    lines << "cfd_solver = \"coollbm\"";
     lines << "n_gpu = [1, 1, 1]";
     lines << "mesh_control = \"gpu_memory\"";
     lines << "gpu_memory = 20000";
@@ -6649,8 +6652,10 @@ void MainWindow::writeEditorValue(const EditorBinding& binding, const QVariant& 
         auto* widget = qobject_cast<QComboBox*>(binding.editor);
         const QSignalBlocker blocker(widget);
         QString targetValue = value.toString();
-        if (binding.spec.key == "cfd_solver" && targetValue.trimmed().isEmpty()) {
-            targetValue = "culbm";
+        if (binding.spec.key == "cfd_solver"
+            && (targetValue.trimmed().isEmpty()
+                || targetValue.trimmed().compare("culbm", Qt::CaseInsensitive) == 0)) {
+            targetValue = "coollbm";
         }
         if (binding.spec.key == "turb_inflow_approach" && targetValue.trimmed().isEmpty()) {
             targetValue = "vonkarman";

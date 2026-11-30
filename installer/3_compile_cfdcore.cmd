@@ -4,7 +4,8 @@ setlocal EnableExtensions EnableDelayedExpansion
 set "SCRIPT_DIR=%~dp0"
 for %%I in ("%SCRIPT_DIR%\..") do set "LUW_ROOT=%%~fI"
 set "COOLLBM_ROOT=%LUW_ROOT%\core\cfd_core\CoolLBM"
-set "COOLLBM_BUILD=%COOLLBM_ROOT%\build-installer"
+set "LUW_ADAPTER_ROOT=%LUW_ROOT%\core\cfd_core\luw_adapter"
+set "LUW_ADAPTER_BUILD=%LUW_ADAPTER_ROOT%\build-installer"
 set "SOLUTION=%LUW_ROOT%\core\cfd_core\FluidX3D\FluidX3D.sln"
 set "PROJECT=%LUW_ROOT%\core\cfd_core\FluidX3D\FluidX3D.vcxproj"
 if not defined LUW_CFD_BUILD_JOBS (
@@ -15,11 +16,7 @@ if not defined LUW_CFD_BUILD_JOBS (
   )
 )
 if not defined LUW_COOLLBM_REQUIRE_MPI (
-  if defined LUW_CULBM_REQUIRE_MPI (
-    set "LUW_COOLLBM_REQUIRE_MPI=!LUW_CULBM_REQUIRE_MPI!"
-  ) else (
-    set "LUW_COOLLBM_REQUIRE_MPI=OFF"
-  )
+  set "LUW_COOLLBM_REQUIRE_MPI=OFF"
 )
 if not defined LUW_ENABLE_FLUIDX3D set "LUW_ENABLE_FLUIDX3D=OFF"
 if /I "!LUW_ENABLE_FLUIDX3D!"=="ON" (
@@ -52,28 +49,33 @@ if errorlevel 1 (
   exit /b 2
 )
 if not exist "%COOLLBM_ROOT%\CMakeLists.txt" (
-  echo CoolLBM source tree not found: %COOLLBM_ROOT%
+  echo CoolLBM submodule source tree not found: %COOLLBM_ROOT%
+  echo Run: git submodule update --init --recursive
+  exit /b 1
+)
+if not exist "%LUW_ADAPTER_ROOT%\CMakeLists.txt" (
+  echo CoolLBM for LatticeUrbanWind adapter source tree not found: %LUW_ADAPTER_ROOT%
   exit /b 1
 )
 
-echo Configuring the default CoolLBM solver and LUW compatibility shell...
-if defined LUW_CULBM_GENERATOR (
-  call cmake -S "%COOLLBM_ROOT%" -B "%COOLLBM_BUILD%" -G "!LUW_CULBM_GENERATOR!" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCOOLLBM_REQUIRE_MPI="!LUW_COOLLBM_REQUIRE_MPI!"
+echo Configuring CoolLBM and CoolLBM for LatticeUrbanWind...
+if defined LUW_COOLLBM_GENERATOR (
+  call cmake -S "%LUW_ADAPTER_ROOT%" -B "%LUW_ADAPTER_BUILD%" -G "!LUW_COOLLBM_GENERATOR!" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCOOLLBM_REQUIRE_MPI="!LUW_COOLLBM_REQUIRE_MPI!"
 ) else (
-  call cmake -S "%COOLLBM_ROOT%" -B "%COOLLBM_BUILD%" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCOOLLBM_REQUIRE_MPI="!LUW_COOLLBM_REQUIRE_MPI!"
+  call cmake -S "%LUW_ADAPTER_ROOT%" -B "%LUW_ADAPTER_BUILD%" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCOOLLBM_REQUIRE_MPI="!LUW_COOLLBM_REQUIRE_MPI!"
 )
 if errorlevel 1 exit /b %ERRORLEVEL%
-call cmake --build "%COOLLBM_BUILD%" --config Release --target CoolLBM CULBM --parallel "!LUW_CFD_BUILD_JOBS!"
+call cmake --build "%LUW_ADAPTER_BUILD%" --config Release --target CoolLBM CoolLBM_LUW --parallel "!LUW_CFD_BUILD_JOBS!"
 if errorlevel 1 exit /b %ERRORLEVEL%
 if not exist "%COOLLBM_ROOT%\bin\CoolLBM.exe" (
   echo CoolLBM build completed without producing: %COOLLBM_ROOT%\bin\CoolLBM.exe
   exit /b 1
 )
-if not exist "%COOLLBM_ROOT%\bin\CULBM.exe" (
-  echo CoolLBM LUW shell build completed without producing: %COOLLBM_ROOT%\bin\CULBM.exe
+if not exist "%LUW_ADAPTER_ROOT%\bin\CoolLBM_LUW.exe" (
+  echo CoolLBM for LatticeUrbanWind build completed without producing: %LUW_ADAPTER_ROOT%\bin\CoolLBM_LUW.exe
   exit /b 1
 )
-echo CoolLBM solver and CULBM LUW shell build succeeded.
+echo CoolLBM and CoolLBM for LatticeUrbanWind build succeeded.
 
 if /I not "!LUW_ENABLE_FLUIDX3D!"=="ON" (
   echo FluidX3D build skipped. Set LUW_ENABLE_FLUIDX3D=ON to build that separate optional backend.

@@ -16,7 +16,7 @@ preprocess_use_gpu = false
 preprocess_gpu_device = 0
 
 // CFD Controls
-cfd_solver = "culbm"
+cfd_solver = "coollbm"
 n_gpu = [2, 1, 1]
 mesh_control = "cell_size"
 gpu_memory = 20000

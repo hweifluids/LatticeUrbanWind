@@ -154,8 +154,8 @@ void surfaceIbmProjectTemplateDefaultsMatchRuntimeContract(TestContext& context)
         QDir(fixtureRoot).filePath(QStringLiteral("../../project_template/conf.luw")));
     const luw::DeckDocument deck = luw::DeckDocument::load(templatePath);
 
-    context.equal(deck.textOr("cfd_solver"), QStringLiteral("culbm"),
-                  "project template selects CULBM by default");
+    context.equal(deck.textOr("cfd_solver"), QStringLiteral("coollbm"),
+                  "project template selects CoolLBM by default");
     context.expect(!deck.boolean("ibm_enabler").value_or(true), "Surface IBM disabled by default");
     context.equal(deck.textOr("culbm_surface_ibm_delta_kernel"),
                   QStringLiteral("roma3_point"), "template delta kernel default");

@@ -20,7 +20,7 @@ namespace {
 bool looksLikeInstallRoot(const QDir& directory) {
     return directory.exists("core/deck_schema.json")
         && (directory.exists("core/cfd_core/CoolLBM")
-            || directory.exists("core/cfd_core/CULBM")
+            || directory.exists("core/cfd_core/luw_adapter")
             || directory.exists("core/cfd_core/FluidX3D"));
 }
 
