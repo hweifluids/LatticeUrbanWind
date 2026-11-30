@@ -9,6 +9,16 @@ void apply_lattice_selection(CaseSettings& deck) {
         wait();
         exit(-1);
     }
+    if (!set_collision_operator(deck.collision_operator_setting)) {
+        println("| ERROR: coollbm_collision cannot change after a solver instance exists.       |");
+        wait();
+        exit(-1);
+    }
+    if (!set_trt_magic_parameter((float)deck.trt_magic_setting)) {
+        println("| ERROR: coollbm_trt_magic is invalid or changed after solver construction.    |");
+        wait();
+        exit(-1);
+    }
     if (!set_ddf_storage(deck.ddf_storage_setting)) {
         println("| ERROR: culbm_ddf_storage cannot change after a solver instance exists.       |");
         wait();

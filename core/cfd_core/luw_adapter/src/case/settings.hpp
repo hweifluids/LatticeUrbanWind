@@ -106,6 +106,8 @@ struct CaseSettings {
     // Lattice selections and solver models.
     Temperature_Lattice temperature_lattice_setting = Temperature_Lattice::Q7;
     Momentum_Lattice momentum_lattice_setting = Momentum_Lattice::Q19;
+    Collision_Operator collision_operator_setting = Collision_Operator::SRT;
+    double trt_magic_setting = 3.0 / 16.0;
     DDF_Storage ddf_storage_setting = DDF_Storage::FP16C;
     bool temperature_lattice_applied = false;
     bool culbm_sgs_enabled = false; // set from the library default by the reader

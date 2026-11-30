@@ -281,6 +281,31 @@ void read_case_settings(CaseSettings& settings) {
                         fail_culbm_setting("culbm_velocity_set must be D3Q19 or D3Q27.");
                     }
                 }
+                else if (key == "coollbm_collision") {
+                    std::string v = unquote(val);
+                    std::transform(v.begin(), v.end(), v.begin(), ::toupper);
+                    if (v == "SRT" || v == "BGK") {
+                        settings.collision_operator_setting = Collision_Operator::SRT;
+                    }
+                    else if (v == "TRT") {
+                        settings.collision_operator_setting = Collision_Operator::TRT;
+                    }
+                    else if (v == "MRT") {
+                        settings.collision_operator_setting = Collision_Operator::MRT;
+                    }
+                    else {
+                        fail_culbm_setting("coollbm_collision must be SRT, TRT or MRT.");
+                    }
+                }
+                else if (key == "coollbm_trt_magic") {
+                    double parsed = 0.0;
+                    if (!deck_try_parse_finite_double(val, parsed) ||
+                        parsed <= 0.0 ||
+                        !std::isfinite((float)parsed)) {
+                        fail_culbm_setting("coollbm_trt_magic must be a positive finite value.");
+                    }
+                    settings.trt_magic_setting = parsed;
+                }
                 else if (key == "culbm_ddf_storage") {
                     std::string v = unquote(val);
                     std::transform(v.begin(), v.end(), v.begin(), ::toupper);

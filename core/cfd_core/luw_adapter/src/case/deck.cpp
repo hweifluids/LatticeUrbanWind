@@ -77,6 +77,8 @@ std::string deck_normalize_key(std::string key) {
         {"vk_inlet_anisotropy_scale", "vk_inlet_anisotropy"},
         {"vk_inlet_aniso_scale", "vk_inlet_anisotropy"},
         {"culbm_temperature_reference_k", "culbm_boussinesq_reference_temperature_k"},
+        {"culbm_collision", "coollbm_collision"},
+        {"culbm_trt_magic", "coollbm_trt_magic"},
     };
     const auto alias_it = aliases.find(normalized);
     return alias_it != aliases.end() ? alias_it->second : normalized;

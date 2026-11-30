@@ -520,6 +520,23 @@
       "enum_values": ["D3Q19", "D3Q27"]
     },
     {
+      "key": "coollbm_collision",
+      "label": "CoolLBM collision operator",
+      "section": "physics",
+      "help": "Runtime-selected, JIT-specialized LBM collision operator (zero runtime branching overhead). SRT (BGK, default), TRT (two-relaxation-time), or MRT (multi-relaxation-time orthogonal moment space).",
+      "kind": "enum",
+      "enum_values": ["SRT", "TRT", "MRT"],
+      "aliases": ["culbm_collision"]
+    },
+    {
+      "key": "coollbm_trt_magic",
+      "label": "CoolLBM TRT magic parameter (Lambda)",
+      "section": "physics",
+      "help": "Positive magic parameter Lambda = (tau+ - 0.5)*(tau- - 0.5) when coollbm_collision = TRT. Defaults to 3/16 (0.1875).",
+      "kind": "float",
+      "aliases": ["culbm_trt_magic"]
+    },
+    {
       "key": "culbm_ddf_storage",
       "label": "CULBM DDF storage format",
       "section": "physics",
