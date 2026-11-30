@@ -147,7 +147,8 @@ bool make_nested_surface_markers(const Mesh& source,
                                 const VerticalNestingLevelPlan& level,
                                 const surface_ibm::Config& config,
                                 std::vector<surface_ibm::Marker>& markers,
-                                std::string& error) {
+                                std::string& error,
+                                const float compact_base_top_coarse_lbm) {
     const float ratio = (float)level.ratio_to_coarse;
     const auto transform = [&](const float3& point) {
         return float3((point.x+0.5f)*ratio-0.5f,
@@ -166,6 +167,14 @@ bool make_nested_surface_markers(const Mesh& source,
     slab.lower_z_lu = (double)level.physical_first_z()-0.5;
     slab.upper_z_lu = (double)level.physical_end_z()-0.5;
     slab.include_lower_plane = level.z_begin_agl_si > 0.0;
+    if (level.z_begin_agl_si == 0.0 && std::isfinite(compact_base_top_coarse_lbm)) {
+        const double base_top_lu =
+            ((double)compact_base_top_coarse_lbm - 0.5) * (double)ratio +
+            (double)level.physical_first_z() - 0.5;
+        if (base_top_lu + 1.0e-4 < slab.upper_z_lu) {
+            slab.lower_z_lu = std::max(slab.lower_z_lu, base_top_lu + 1.0e-4);
+        }
+    }
     surface_ibm::GeometryReport report;
     if(!surface_ibm::build_surface_ibm_geometry(
             mesh, config, markers, report, error, &slab)) return false;
@@ -1041,7 +1050,8 @@ bool build_nested_vertical_lbm(const VerticalNestingPlan& plan,
             level_ibm.support_z_min = (int)level_plan.physical_first_z();
             level_ibm.support_z_max = (int)level_plan.physical_end_z()-1;
             if(!make_nested_surface_markers(transformed_mesh, level_plan,
-                                             level_ibm, markers, error)) {
+                                             level_ibm, markers, error,
+                                             compact_base_top_coarse_lbm)) {
                 out = NestedVerticalLbm{};
                 return false;
             }

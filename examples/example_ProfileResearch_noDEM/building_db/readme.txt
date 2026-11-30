@@ -1,3 +1,2 @@
-Put building database here (*.shp).
-File name make no sense.
-Ensure single shp in this folder.
+Put the raw building geometry STL (rawbuildings.stl) here for profile-forcing (*.luwpf) cases.
+Run `luw dgprepare conf.luwpf` to generate proj_temp/<casename>_PF.stl with the configured expansion ratios and base slab.

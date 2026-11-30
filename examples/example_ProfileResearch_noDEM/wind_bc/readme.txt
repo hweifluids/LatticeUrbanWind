@@ -1,4 +1,2 @@
-Put wind data here.
-Name should be casename_yyyymmddhhmmss.nc.
-For example, testcase_20990101120000.nc.
-If the rule is not followed, luwbc will fall down to the only existing .nc file in this folder, and lose the capability of time-dependent batch simulation.
+Put the vertical inflow wind profile table (profile.dat) here for profile-forcing (*.luwpf) cases.
+Columns are height z (m AGL) and mean wind speed U (m/s), matching the AIJ Case E (Niigata) wind-tunnel inflow profile.
